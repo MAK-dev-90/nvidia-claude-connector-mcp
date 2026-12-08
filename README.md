@@ -105,7 +105,7 @@ Deploy it — either route works, and the free tier is enough.
 
 **A. One click** (after this repository is public):
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/MAK-dev-90/nvidia-claude-connector/tree/main/worker)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/MAK-dev-90/nvidia-claude-connector-mcp/tree/main/worker)
 
 Cloudflare clones the repo, provisions the KV namespace, asks you for the `SECRET` value, and deploys.
 
