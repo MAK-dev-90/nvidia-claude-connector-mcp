@@ -17,6 +17,35 @@ server you deploy.
 
 ---
 
+## Quick start
+
+| Goal | Route | You need |
+| --- | --- | --- |
+| Use it in Claude today, no install | [hosted connector](#connect-the-hosted-connector-no-install) | a Claude plan that includes connectors |
+| Use it locally in Claude Code or Desktop | [local install](#install-and-connect-locally) | Node 20+ |
+| Keep Claude Code working after the limit | [automatic failover](#use-automatic-failover-claude-code) | Node 20+ |
+| Run your own connector | [deploy the Worker](#deploy-your-own-connector-remote-per-user-keys) | a free Cloudflare account |
+
+### Connect the hosted connector (no install)
+
+A live deployment runs at:
+
+```
+https://nvidia-claude-connector-mcp.mak-dev-90.workers.dev/mcp
+```
+
+1. In Claude: **Settings → Connectors → Add custom connector**
+2. **Name:** `NVIDIA`
+3. **Remote MCP server URL:** the address above — the `/mcp` suffix is required
+4. Leave **Client ID** and **Client Secret** empty (the server registers itself), then **Add**
+5. A page opens asking for your NVIDIA key — paste one from <https://build.nvidia.com>, then **Connect and continue**
+
+The key is checked with a single one-token request, then stored AES-GCM encrypted and used only for
+your own requests. Every visitor brings their own key; nothing is shared, and it can be revoked at
+build.nvidia.com at any time.
+
+Then see [Prompts that work](#prompts-that-work).
+
 ## Read this first: what is and isn't possible
 
 **An MCP server cannot change which model Claude uses.** MCP is a tool protocol; the model behind a
@@ -37,7 +66,7 @@ reading, summarising, drafting, and simple edits; expect it to be weaker at long
 
 ---
 
-## Install
+## Install and connect locally
 
 ```sh
 npx nvidia-claude-connector
@@ -66,7 +95,7 @@ nvidia-claude-connector
 
 ---
 
-## Use it from Claude Code (MCP tools)
+### Connect it in Claude Code
 
 ```sh
 claude mcp add nvidia -- npx -y -p nvidia-claude-connector nvidia-mcp
@@ -75,7 +104,7 @@ claude mcp add nvidia -- npx -y -p nvidia-claude-connector nvidia-mcp
 Then in a session, `/mcp` should list `nvidia` with three tools. Claude will reach for them when you
 say things like *"use nvidia to summarise this"* or *"ask another model to review this function"*.
 
-## Use it from Claude Desktop (MCP tools)
+### Connect it in Claude Desktop
 
 Add to `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/`, Windows:
 `%APPDATA%\Claude\`, Linux: `~/.config/Claude/`), then restart the app:
@@ -93,7 +122,7 @@ Add to `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claud
 
 No key needed in this file: the server reads `~/.config/nvidia-claude-connector/env`.
 
-## Use it as a Claude connector (remote, per-user keys)
+## Deploy your own connector (remote, per-user keys)
 
 claude.ai **Connectors** only accept a remote HTTPS MCP endpoint guarded by OAuth — a local stdio
 server cannot be added there. `worker/` is exactly that endpoint: a Cloudflare Worker that walks each
@@ -142,6 +171,33 @@ Endpoints, for the curious: `/.well-known/oauth-protected-resource`,
 npm run test:connector        # full OAuth handshake against an in-memory KV, no Cloudflare needed
 SECRET=dev npx wrangler dev   # or exercise it by hand on http://localhost:8787
 ```
+
+## Prompts that work
+
+These are ordinary MCP tools, so plain language is enough. Naming the tool is the most reliable form
+and behaves identically in every client.
+
+| You want | Say |
+| --- | --- |
+| Delegate a bulky job | `Use NVIDIA to summarise this file in 5 bullets.` |
+| Guarantee the tool fires | ``Call nvidia_ask with this text: "…" max_tokens 800`` |
+| Hand over a conversation | `Use nvidia_chat: system = "You are a precise editor", then continue this thread…` |
+| See what the key can reach | `Use nvidia_models to list the models.` |
+
+### When it pays off
+
+Offloading replaces a long Claude *output* with a short Claude *input*, so the saving comes from length:
+
+| Task | Worth offloading? |
+| --- | --- |
+| Translate a 40-page document | yes — the whole output moves to NVIDIA |
+| Draft ten changelog entries | yes |
+| Summarise a 500-line log | usually |
+| Answer a one-line question | no — the tool round trip costs more than it saves |
+
+The tool call and its result still pass through Claude's context, so this reduces usage rather than
+eliminating it. What it never does is keep a *blocked* chat working: once the plan limit is hit, Claude
+cannot call any tool. For that, use the [failover router](#use-automatic-failover-claude-code).
 
 ## Use automatic failover (Claude Code)
 

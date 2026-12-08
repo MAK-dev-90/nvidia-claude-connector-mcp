@@ -14,6 +14,7 @@
         <span class="badge">by MAK</span>
         <nav class="nav" aria-label="Main">
           <a class="opt" href="#how">How it works</a>
+          <a href="#use">Use it</a>
           <a href="#install">Install</a>
           <a href="support.html">Support</a>
         </nav>
@@ -32,6 +33,36 @@
           <a class="btn btn-ghost" href="support.html">Support</a>
         </div>
       </div>
+
+
+      <section id="use">
+        <div class="wrap">
+          <h2>Use it in Claude now</h2>
+          <p class="section-lede">
+            A hosted instance is running. Add it as a custom connector and the connect page will ask for
+            your own NVIDIA key — validated once, stored encrypted, and used only for your requests.
+          </p>
+          <pre class="code"><code id="connector-url">https://nvidia-claude-connector-mcp.mak-dev-90.workers.dev/mcp</code><button class="copy" data-copy="#connector-url" aria-label="Copy connector URL">Copy</button></pre>
+          <p class="section-lede" style="margin-top: 12px; font-size: 14px">
+            Settings → Connectors → Add custom connector · leave Client ID and Secret empty · the
+            <code>/mcp</code> suffix is required.
+          </p>
+
+          <h2 style="margin-top: 46px">Prompts that work</h2>
+          <p class="section-lede">Plain language is enough. Naming the tool is the most reliable form.</p>
+          <table class="table">
+            <thead>
+              <tr><th>You want</th><th>Say</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Delegate a bulky job</td><td><code>Use NVIDIA to summarise this file in 5 bullets.</code></td></tr>
+              <tr><td>Guarantee the tool fires</td><td><code>Call nvidia_ask with this text: "…" max_tokens 800</code></td></tr>
+              <tr><td>Hand over a conversation</td><td><code>Use nvidia_chat: system = "You are a precise editor", then continue this thread…</code></td></tr>
+              <tr><td>See what your key can reach</td><td><code>Use nvidia_models to list the models.</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <section id="how" class="alt">
         <div class="wrap">

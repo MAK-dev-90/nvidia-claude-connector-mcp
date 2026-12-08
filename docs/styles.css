@@ -238,6 +238,18 @@ h2 {
 .step h3 { margin: 0; font-size: 15.5px; }
 .step p { margin: 0; color: var(--muted); font-size: 14px; max-width: 70ch; }
 
+/* ---------- table ---------- */
+
+.table { width: 100%; border-collapse: collapse; font-size: 14.5px; background: #fff;
+         border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.table th, .table td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table thead th { background: var(--surface-2); font-size: 12.5px; letter-spacing: .04em;
+                  text-transform: uppercase; color: var(--muted); font-weight: 650; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code-bg);
+              padding: 1px 5px; border-radius: 5px; white-space: normal; overflow-wrap: anywhere; }
+.table td { max-width: 0; }
+
 /* ---------- notice ---------- */
 
 .notice {
