@@ -337,6 +337,43 @@ python3 -m http.server 8000 --directory docs
 
 To publish it, enable **Settings → Pages → Deploy from a branch → `main` / `docs`**.
 
+## Legal and privacy
+
+**Not affiliated.** This project is unofficial. It is not affiliated with, endorsed by, or sponsored by
+Anthropic or NVIDIA. "Claude" is a trademark of Anthropic, PBC; "NVIDIA" and product names are trademarks
+of NVIDIA Corporation. Names are used descriptively, only to state what the software interoperates with.
+No logos are used.
+
+**What the failover router does — and doesn't.** It never bypasses authentication, a paywall, or a
+technical restriction. It forwards requests to Anthropic exactly as Claude Code would, and only when
+Anthropic *refuses* the request (429 / usage limit / 5xx) does it ask a different provider instead. Your
+plan limits still apply to Claude; you simply keep working elsewhere while they're exhausted. Do not
+present it as unlimited or bypassed access — it isn't, and marketing it that way would be both wrong and
+needlessly antagonistic.
+
+**What the hosted connector stores.**
+
+| Stored | Not stored |
+| --- | --- |
+| Your NVIDIA key, encrypted with AES-GCM (key derived from the deployment's `SECRET`) | Prompts, completions, or any conversation content |
+| A client record for each connector registration | Your Claude account, email, or identity |
+| Access tokens (8 h) and refresh tokens (30 d), **hashed** with SHA-256 | Plaintext keys or tokens, ever |
+
+Nothing is shared between users, and no analytics are collected. Your prompts go only to NVIDIA's API
+(`integrate.api.nvidia.com`), where their own terms apply. To delete your data: remove the connector,
+revoke the key at <https://build.nvidia.com>, and ask the operator to delete the KV entry — or, if you
+run your own deployment, `wrangler kv key delete --binding KEYS <ref>`.
+
+**If you operate a public instance**, you are handling other people's credentials. Add a privacy notice
+that names you as the operator, keep the retention above accurate, and provide a deletion contact. In the
+EU/UK this is personal data; prompts travelling to NVIDIA in the US is an international transfer worth
+disclosing.
+
+**NVIDIA free-tier keys** are intended for evaluation. Check the terms on
+<https://build.nvidia.com> before pointing production or commercial volume at one.
+
+**Licence.** MIT — no warranty, no liability. Use at your own risk.
+
 ## License
 
 MIT
