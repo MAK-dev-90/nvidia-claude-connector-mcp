@@ -200,7 +200,7 @@ async function runNvidia(res, body, wantsStream) {
       res,
       500,
       'authentication_error',
-      'Claude hit its limit and the NVIDIA fallback is not configured. Run `npx nvidia-claude-bridge install` ' +
+      'Claude hit its limit and the NVIDIA fallback is not configured. Run `npx nvidia-claude-connector install` ' +
         'to store a key, or set NVIDIA_API_KEY.',
     );
   }

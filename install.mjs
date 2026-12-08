@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * nvidia-claude-bridge installer.
+ * nvidia-claude-connector installer.
  *
- *   npx nvidia-claude-bridge                 interactive: asks for the API key
- *   npx nvidia-claude-bridge --key nvapi-... non-interactive
- *   npx nvidia-claude-bridge --check         validate the stored key and exit
+ *   npx nvidia-claude-connector                 interactive: asks for the API key
+ *   npx nvidia-claude-connector --key nvapi-... non-interactive
+ *   npx nvidia-claude-connector --check         validate the stored key and exit
  *
  * What it does:
  *   1. obtains an NVIDIA API key (flag → environment → prompt),
@@ -27,7 +27,7 @@ import { listModels, validateKey } from './lib/nvidia.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MCP_BIN = join(HERE, 'bin', 'nvidia-mcp.mjs');
-const PACKAGE_NAME = 'nvidia-claude-bridge';
+const PACKAGE_NAME = 'nvidia-claude-connector';
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(`--${name}`);
@@ -39,10 +39,10 @@ const valueOf = (name) => {
 if (flag('help') || flag('h')) {
   process.stdout.write(
     [
-      'nvidia-claude-bridge — installer',
+      'nvidia-claude-connector — installer',
       '',
       'Usage:',
-      '  npx nvidia-claude-bridge [options]',
+      '  npx nvidia-claude-connector [options]',
       '',
       'Options:',
       '  --key <nvapi-...>   use this key instead of prompting',
@@ -207,7 +207,7 @@ function registerClaudeDesktop() {
 /* ------------------------------------------------------------------ */
 
 say('');
-say('  nvidia-claude-bridge — NVIDIA models for Claude');
+say('  nvidia-claude-connector — NVIDIA models for Claude');
 say('');
 
 if (flag('check')) {
@@ -300,7 +300,7 @@ say('  Next:');
 say('    Claude Code    nvidia_ask / nvidia_chat / nvidia_models tools are available');
 say('                   after restarting the session (`claude mcp list` to verify).');
 say('    Automatic      claude-nv        # Claude Code with NVIDIA failover');
-say('    failover       (npx -y -p nvidia-claude-bridge claude-nv)');
+say('    failover       (npx -y -p nvidia-claude-connector claude-nv)');
 say('');
 say(`  Config: ${CONFIG_DIR}`);
 say(`  Key:    ${redact(key)}`);

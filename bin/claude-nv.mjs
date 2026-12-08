@@ -22,13 +22,13 @@ const BASE = `http://127.0.0.1:${PORT}`;
 
 function logDir() {
   const preferred =
-    process.env.NVIDIA_CLAUDE_BRIDGE_LOG_DIR ||
-    (process.env.XDG_CACHE_HOME ? join(process.env.XDG_CACHE_HOME, 'nvidia-claude-bridge') : join(homedir(), '.cache', 'nvidia-claude-bridge'));
+    process.env.NVIDIA_CLAUDE_CONNECTOR_LOG_DIR ||
+    (process.env.XDG_CACHE_HOME ? join(process.env.XDG_CACHE_HOME, 'nvidia-claude-connector') : join(homedir(), '.cache', 'nvidia-claude-connector'));
   try {
     mkdirSync(preferred, { recursive: true });
     return preferred;
   } catch {
-    const fallback = join(process.env.TMPDIR || '/tmp', 'nvidia-claude-bridge');
+    const fallback = join(process.env.TMPDIR || '/tmp', 'nvidia-claude-connector');
     mkdirSync(fallback, { recursive: true });
     return fallback;
   }

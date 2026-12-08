@@ -9,7 +9,7 @@ export const SUPPORT_EMAIL = 'eng.moustafa.it@gmail.com';
  */
 export function buildMailto({ name = '', email = '', topic = 'Support', message, page = '' }) {
   const who = name || email || 'question';
-  const subject = `[${topic}] nvidia-claude-bridge — ${who}`;
+  const subject = `[${topic}] nvidia-claude-connector — ${who}`;
   const body = [
     message,
     '',

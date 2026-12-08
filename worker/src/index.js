@@ -1,5 +1,5 @@
 /**
- * nvidia-claude-bridge — remote MCP connector for Claude (Cloudflare Worker).
+ * nvidia-claude-connector — remote MCP connector for Claude (Cloudflare Worker).
  *
  * Why this exists: claude.ai "Connectors" and Claude Desktop's remote
  * connectors only accept an HTTPS MCP endpoint guarded by OAuth. A local stdio
@@ -568,7 +568,7 @@ async function handleMcp(request, env, origin) {
       return reply({
         protocolVersion: PROTOCOL_VERSIONS.includes(requested) ? requested : PREFERRED_PROTOCOL,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'nvidia-claude-bridge', version: '0.1.0' },
+        serverInfo: { name: 'nvidia-claude-connector', version: '0.1.0' },
         instructions:
           'These tools call models hosted by NVIDIA using the API key this connection was authorised with. ' +
           'Use nvidia_ask to delegate self-contained work (summaries, drafts, translations, bulk extraction, ' +
@@ -631,7 +631,7 @@ export default {
           resource: `${origin}/mcp`,
           authorization_servers: [origin],
           bearer_methods_supported: ['header'],
-          resource_name: 'nvidia-claude-bridge',
+          resource_name: 'nvidia-claude-connector',
         });
 
       case 'GET /.well-known/oauth-authorization-server':
@@ -667,7 +667,7 @@ export default {
         return json({ error: 'method_not_allowed' }, 405, { allow: 'POST' });
 
       case 'GET /health':
-        return json({ ok: true, service: 'nvidia-claude-bridge', kv: Boolean(env[KV]) });
+        return json({ ok: true, service: 'nvidia-claude-connector', kv: Boolean(env[KV]) });
 
       default:
         return json({ error: 'not_found', path }, 404);

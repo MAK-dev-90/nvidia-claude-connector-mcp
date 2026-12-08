@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const SERVER =
   process.env.MCP_BIN || join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'nvidia-mcp.mjs');
 const configHome = process.env.TEST_CONFIG_HOME || mkdtempSync(join(tmpdir(), 'ncb-test-'));
-const hasKey = Boolean(process.env.NVIDIA_API_KEY) || existsSync(join(configHome, 'nvidia-claude-bridge', 'env'));
+const hasKey = Boolean(process.env.NVIDIA_API_KEY) || existsSync(join(configHome, 'nvidia-claude-connector', 'env'));
 
 const child = spawn(process.execPath, [SERVER], {
   stdio: ['pipe', 'pipe', 'pipe'],

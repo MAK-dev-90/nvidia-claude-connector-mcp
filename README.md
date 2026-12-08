@@ -1,4 +1,4 @@
-# nvidia-claude-bridge
+# nvidia-claude-connector
 
 Use models hosted by **NVIDIA** (Nemotron, Kimi, Mistral, GLM, Gemma…) from **Claude**, in two
 independent ways:
@@ -40,28 +40,28 @@ reading, summarising, drafting, and simple edits; expect it to be weaker at long
 ## Install
 
 ```sh
-npx nvidia-claude-bridge
+npx nvidia-claude-connector
 ```
 
 It asks for your NVIDIA API key (get one free at <https://build.nvidia.com>), validates it against
-the live API, stores it at `~/.config/nvidia-claude-bridge/env` with mode `0600`, and optionally
+the live API, stores it at `~/.config/nvidia-claude-connector/env` with mode `0600`, and optionally
 registers the MCP server with Claude Code and Claude Desktop. The key is never written into a client
 config file — clients launch the server, the server reads the key itself.
 
 Non-interactive:
 
 ```sh
-npx nvidia-claude-bridge --key nvapi-... --yes
-npx nvidia-claude-bridge --check          # validate the stored key
-npx nvidia-claude-bridge --local          # register against this checkout, not npx
+npx nvidia-claude-connector --key nvapi-... --yes
+npx nvidia-claude-connector --check          # validate the stored key
+npx nvidia-claude-connector --local          # register against this checkout, not npx
 ```
 
 From a source checkout (before/without publishing):
 
 ```sh
-git clone <this repo> && cd nvidia-claude-bridge
-npm link          # exposes nvidia-mcp, nvidia-failover, claude-nv, nvidia-claude-bridge on PATH
-nvidia-claude-bridge
+git clone <this repo> && cd nvidia-claude-connector
+npm link          # exposes nvidia-mcp, nvidia-failover, claude-nv, nvidia-claude-connector on PATH
+nvidia-claude-connector
 ```
 
 ---
@@ -69,7 +69,7 @@ nvidia-claude-bridge
 ## Use it from Claude Code (MCP tools)
 
 ```sh
-claude mcp add nvidia -- npx -y -p nvidia-claude-bridge nvidia-mcp
+claude mcp add nvidia -- npx -y -p nvidia-claude-connector nvidia-mcp
 ```
 
 Then in a session, `/mcp` should list `nvidia` with three tools. Claude will reach for them when you
@@ -85,13 +85,13 @@ Add to `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claud
   "mcpServers": {
     "nvidia": {
       "command": "npx",
-      "args": ["-y", "-p", "nvidia-claude-bridge", "nvidia-mcp"]
+      "args": ["-y", "-p", "nvidia-claude-connector", "nvidia-mcp"]
     }
   }
 }
 ```
 
-No key needed in this file: the server reads `~/.config/nvidia-claude-bridge/env`.
+No key needed in this file: the server reads `~/.config/nvidia-claude-connector/env`.
 
 ## Use it as a Claude connector (remote, per-user keys)
 
@@ -105,7 +105,7 @@ Deploy it — either route works, and the free tier is enough.
 
 **A. One click** (after this repository is public):
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Moustafa2719/nvidia-claude-bridge/tree/main/worker)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Moustafa2719/nvidia-claude-connector/tree/main/worker)
 
 Cloudflare clones the repo, provisions the KV namespace, asks you for the `SECRET` value, and deploys.
 
@@ -146,7 +146,7 @@ SECRET=dev npx wrangler dev   # or exercise it by hand on http://localhost:8787
 ## Use automatic failover (Claude Code)
 
 ```sh
-npx -y -p nvidia-claude-bridge claude-nv
+npx -y -p nvidia-claude-connector claude-nv
 ```
 
 `claude-nv` starts the router on `127.0.0.1:8790` if it isn't already running, sets
@@ -206,7 +206,7 @@ reasoning models on a small budget spend everything thinking and return an empty
 
 ```
 nvidia_models                      # in a Claude session, or:
-npx -y -p nvidia-claude-bridge nvidia-mcp   # then call tools/list + nvidia_models
+npx -y -p nvidia-claude-connector nvidia-mcp   # then call tools/list + nvidia_models
 ```
 
 Observed on a free key at the time of writing — latency varies, and NVIDIA's router queues under load:
@@ -263,7 +263,7 @@ docs/                     landing + support site (GitHub Pages), mailto.js is th
 
 | Symptom | Fix |
 | --- | --- |
-| `No NVIDIA API key found` | `npx nvidia-claude-bridge`, or export `NVIDIA_API_KEY`. |
+| `No NVIDIA API key found` | `npx nvidia-claude-connector`, or export `NVIDIA_API_KEY`. |
 | MCP tool missing in Claude | Registration failed or the session wasn't restarted: `claude mcp list`. |
 | Fallback answers are empty | `max_tokens` too small for a reasoning model; raise it or keep `thinking` off. |
 | `HTTP 503` from NVIDIA | Their router is queueing; the client retries once and then moves to the next model. |

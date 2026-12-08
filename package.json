@@ -1,5 +1,5 @@
 {
-  "name": "nvidia-claude-bridge",
+  "name": "nvidia-claude-connector",
   "version": "0.1.0",
   "description": "Use NVIDIA-hosted models from Claude: an MCP server for on-demand delegation, plus a local Anthropic-API router that fails over to NVIDIA when Claude Code hits its usage limit.",
   "type": "module",
@@ -11,7 +11,7 @@
     "nvidia-mcp": "bin/nvidia-mcp.mjs",
     "nvidia-failover": "bin/nvidia-failover.mjs",
     "claude-nv": "bin/claude-nv.mjs",
-    "nvidia-claude-bridge": "install.mjs"
+    "nvidia-claude-connector": "install.mjs"
   },
   "files": [
     "bin/",
@@ -43,6 +43,6 @@
     "anthropic"
   ],
   "dependencies": {
-    "nvidia-claude-bridge": "file:.scratch/sim/nvidia-claude-bridge-0.1.0.tgz"
+    "nvidia-claude-connector": "file:.scratch/sim/nvidia-claude-connector-0.1.0.tgz"
   }
 }

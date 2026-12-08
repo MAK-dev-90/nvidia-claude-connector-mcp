@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>nvidia-claude-bridge — NVIDIA models for Claude</title>
+    <title>nvidia-claude-connector — NVIDIA models for Claude</title>
     <meta name="description" content="Put NVIDIA-hosted models behind Claude: MCP tools for on-demand delegation, and automatic failover for Claude Code when your plan hits its limit. by MAK." />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="index.html"><span class="brand-dot"></span>nvidia-claude-bridge</a>
+        <a class="brand" href="index.html"><span class="brand-dot"></span>nvidia-claude-connector</a>
         <span class="badge">by MAK</span>
         <nav class="nav" aria-label="Main">
           <a class="opt" href="#how">How it works</a>
@@ -24,7 +24,7 @@
       <div class="wrap hero">
         <h1>When Claude's quota runs out, <em>the work doesn't stop.</em></h1>
         <p class="lede">
-          nvidia-claude-bridge puts NVIDIA-hosted models behind Claude — as MCP tools Claude can call, and as an
+          nvidia-claude-connector puts NVIDIA-hosted models behind Claude — as MCP tools Claude can call, and as an
           automatic failover for Claude Code. Generation happens on your own NVIDIA key, so it costs no Claude usage.
         </p>
         <div class="cta-row">
@@ -70,13 +70,13 @@
           <div class="step">
             <div class="step-head"><span class="step-num">1</span><h3>Store your NVIDIA key</h3></div>
             <p>Asks for the key, checks it against the live API, saves it with mode 600 and optionally registers the client.</p>
-            <pre class="code"><code id="cmd-install">npx nvidia-claude-bridge</code><button class="copy" data-copy="#cmd-install" aria-label="Copy command">Copy</button></pre>
+            <pre class="code"><code id="cmd-install">npx nvidia-claude-connector</code><button class="copy" data-copy="#cmd-install" aria-label="Copy command">Copy</button></pre>
           </div>
 
           <div class="step">
             <div class="step-head"><span class="step-num">2</span><h3>Register the MCP server (Claude Code)</h3></div>
             <p>The installer does this for you; the manual equivalent is:</p>
-            <pre class="code"><code id="cmd-mcp">claude mcp add nvidia -- npx -y -p nvidia-claude-bridge nvidia-mcp</code><button class="copy" data-copy="#cmd-mcp" aria-label="Copy command">Copy</button></pre>
+            <pre class="code"><code id="cmd-mcp">claude mcp add nvidia -- npx -y -p nvidia-claude-connector nvidia-mcp</code><button class="copy" data-copy="#cmd-mcp" aria-label="Copy command">Copy</button></pre>
           </div>
 
           <div class="step">
@@ -115,7 +115,7 @@
           <div class="grid three">
             <article class="card">
               <h3>Your data path</h3>
-              <p>Prompts you delegate go to NVIDIA's API with your key. Nothing is sent anywhere else, and no conversation is stored by the bridge.</p>
+              <p>Prompts you delegate go to NVIDIA's API with your key. Nothing is sent anywhere else, and no conversation is stored by the connector.</p>
             </article>
             <article class="card">
               <h3>Your key</h3>
@@ -132,7 +132,7 @@
 
     <footer class="site-footer">
       <div class="wrap">
-        <span>nvidia-claude-bridge <span class="dot-sep">·</span> by MAK <span class="dot-sep">·</span> MIT</span>
+        <span>nvidia-claude-connector <span class="dot-sep">·</span> by MAK <span class="dot-sep">·</span> MIT</span>
         <span>
           <a href="support.html">Support</a>
           <span class="dot-sep">·</span>

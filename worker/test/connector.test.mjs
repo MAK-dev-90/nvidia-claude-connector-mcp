@@ -209,7 +209,7 @@ if (!accessToken) {
 } else {
   {
     const body = await (await mcp({ jsonrpc: '2.0', id: 2, method: 'initialize', params: { protocolVersion: '2025-06-18' } }, accessToken)).json();
-    check('initialize returns server info', body.result?.serverInfo?.name === 'nvidia-claude-bridge' && body.result?.protocolVersion === '2025-06-18', body.result?.serverInfo?.name);
+    check('initialize returns server info', body.result?.serverInfo?.name === 'nvidia-claude-connector' && body.result?.protocolVersion === '2025-06-18', body.result?.serverInfo?.name);
   }
 
   {

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Support — nvidia-claude-bridge by MAK</title>
-    <meta name="description" content="Help with nvidia-claude-bridge: setup, keys, connectors. Contact MAK at eng.moustafa.it@gmail.com." />
+    <title>Support — nvidia-claude-connector by MAK</title>
+    <meta name="description" content="Help with nvidia-claude-connector: setup, keys, connectors. Contact MAK at eng.moustafa.it@gmail.com." />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="index.html"><span class="brand-dot"></span>nvidia-claude-bridge</a>
+        <a class="brand" href="index.html"><span class="brand-dot"></span>nvidia-claude-connector</a>
         <span class="badge">by MAK</span>
         <nav class="nav" aria-label="Main">
           <a class="opt" href="index.html#how">How it works</a>
@@ -51,7 +51,7 @@
           <details class="faq">
             <summary>Where is my NVIDIA key stored?</summary>
             <p>
-              Locally: <code>~/.config/nvidia-claude-bridge/env</code> with mode 600, never inside a client config file.
+              Locally: <code>~/.config/nvidia-claude-connector/env</code> with mode 600, never inside a client config file.
               As a connector: encrypted with AES-GCM, stored per user, decrypted only to serve that user's requests.
               Revoke the key at <a href="https://build.nvidia.com" target="_blank" rel="noreferrer">build.nvidia.com</a>
               whenever you want.
@@ -69,7 +69,7 @@
             <p>
               Claude Code: <code>claude mcp remove nvidia -s user</code>. Claude Desktop or claude.ai: remove the
               connector in settings. Local commands:
-              <code>npm unlink -g nvidia-claude-bridge</code>.
+              <code>npm unlink -g nvidia-claude-connector</code>.
             </p>
           </details>
         </div>
@@ -122,7 +122,7 @@
             <span>Prefer to write directly? <code>eng.moustafa.it@gmail.com</code></span>
             <span class="cta-row">
               <button class="btn btn-ghost" type="button" data-copy-target="support-email">Copy address</button>
-              <a class="btn btn-ghost" href="mailto:eng.moustafa.it@gmail.com?subject=nvidia-claude-bridge%20support">Email us</a>
+              <a class="btn btn-ghost" href="mailto:eng.moustafa.it@gmail.com?subject=nvidia-claude-connector%20support">Email us</a>
             </span>
             <span id="support-email" hidden>eng.moustafa.it@gmail.com</span>
           </div>
@@ -132,7 +132,7 @@
 
     <footer class="site-footer">
       <div class="wrap">
-        <span>nvidia-claude-bridge <span class="dot-sep">·</span> by MAK <span class="dot-sep">·</span> MIT</span>
+        <span>nvidia-claude-connector <span class="dot-sep">·</span> by MAK <span class="dot-sep">·</span> MIT</span>
         <span>
           <a href="index.html">Home</a>
           <span class="dot-sep">·</span>

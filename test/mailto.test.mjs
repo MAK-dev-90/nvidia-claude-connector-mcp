@@ -24,7 +24,7 @@ const parse = (href) => {
 
   check('addresses the support inbox', scheme === `mailto:${SUPPORT_EMAIL}`, scheme);
   check('inbox is the expected one', SUPPORT_EMAIL === 'eng.moustafa.it@gmail.com', SUPPORT_EMAIL);
-  check('subject carries the topic', params.get('subject') === '[Bug report] nvidia-claude-bridge — Ada', params.get('subject'));
+  check('subject carries the topic', params.get('subject') === '[Bug report] nvidia-claude-connector — Ada', params.get('subject'));
   check('body carries the message', params.get('body')?.includes('It broke.'));
   check('body carries name and reply address', /Name: Ada/.test(params.get('body')) && /Reply to: ada@example\.com/.test(params.get('body')));
   check('body records the page', /Sent from: https:\/\/example\.com\/support\.html/.test(params.get('body')));

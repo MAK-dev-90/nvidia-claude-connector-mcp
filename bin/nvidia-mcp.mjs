@@ -38,7 +38,7 @@ if (process.argv.includes('--help') || process.argv.includes('-h')) {
       `Config file: ${ENV_FILE}`,
       '',
       'Register it with:',
-      '  claude mcp add nvidia -- npx -y nvidia-claude-bridge',
+      '  claude mcp add nvidia -- npx -y nvidia-claude-connector',
       '',
     ].join('\n'),
   );
