@@ -342,7 +342,7 @@ function authorizePage({ clientName, params, error }) {
     Make a dedicated key so you can revoke this connection on its own.</p>
     <button type="submit">Connect and continue</button>
   </form>
-  <div class="foot"><span>by MAK</span><span><a href="https://github.com/Moustafa2719" target="_blank" rel="noreferrer">GitHub</a></span></div>
+  <div class="foot"><span>by MAK</span><span><a href="https://github.com/MAK-dev-90" target="_blank" rel="noreferrer">GitHub</a></span></div>
 </div></body></html>`;
 }
 
