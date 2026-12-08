@@ -2,16 +2,16 @@
 
 ## Main post
 
-Your Claude plan runs out. The work doesn't have to.
+My Claude Code session died at 2am with "usage limit reached". I fixed it over a weekend.
 
-I kept hitting the same wall: one heavy task and Claude goes quiet until the weekly reset. So I built
-a bridge between Claude and NVIDIA's models.
+The wall is familiar: one heavy task and Claude goes quiet until the weekly reset. So I built a bridge
+between Claude and NVIDIA's models.
 
-It's two things in one repo:
+It does two things:
 
-→ An MCP connector. Claude can hand off work — summaries, translations, bulk extraction, drafts — to
+→ An MCP connector. Claude hands off work — summaries, translations, bulk extraction, drafts — to
 Nemotron, Kimi or GLM, running on your own NVIDIA key. Each person pastes their key once on a secure
-connect page; it is validated with a single request, encrypted at rest, never shared, and revocable in
+connect page; it is validated in a single request, encrypted at rest, never shared, and revocable in
 one click.
 
 → A failover router for Claude Code. It sits in front of the Anthropic API. Quota available? Transparent
@@ -20,17 +20,16 @@ included, not just chat.
 
 No Docker. No LiteLLM. Zero dependencies.
 
-One thing I won't pretend: no MCP server can change which model Claude itself uses. MCP is a tool
-protocol. What it can do is give Claude a way to delegate, and give Claude Code a fallback. That
-distinction is in the README on purpose, because the internet is full of tools that quietly imply
-otherwise.
+What I won't pretend: no MCP server can change which model Claude itself uses. MCP is a tool protocol.
+It can give Claude a way to delegate, and give Claude Code a fallback — that is all it does. Most tools
+in this space quietly imply otherwise; the README says it plainly, in the first section.
 
-Built with 90 automated checks — including a real 429 from Anthropic to prove the fallback, and a full
-OAuth handshake for the hosted connector.
+90 automated checks, including a real 429 from Anthropic to prove the fallback and a full OAuth
+handshake for the hosted connector.
 
 Repo: github.com/MAK-dev-90/nvidia-claude-connector-mcp
 
-#ClaudeCode #MCP #NVIDIA #OpenSource #DevTools #AI
+#ClaudeCode #MCP #NVIDIA #OpenSource #DevTools
 
 ## First comment (optional)
 
