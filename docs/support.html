@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Support — nvidia-claude-bridge by MAK</title>
+    <meta name="description" content="Help with nvidia-claude-bridge: setup, keys, connectors. Contact MAK at eng.moustafa.it@gmail.com." />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="index.html"><span class="brand-dot"></span>nvidia-claude-bridge</a>
+        <span class="badge">by MAK</span>
+        <nav class="nav" aria-label="Main">
+          <a class="opt" href="index.html#how">How it works</a>
+          <a href="index.html#install">Install</a>
+          <a href="support.html" aria-current="page">Support</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap page-head">
+        <h1>Support</h1>
+        <p>
+          Questions about installation, API keys, or the Claude connector are welcome — send a message below and it
+          opens your mail app addressed to <strong>eng.moustafa.it@gmail.com</strong>.
+        </p>
+      </div>
+
+      <section>
+        <div class="wrap">
+          <h2>Quick answers</h2>
+          <details class="faq">
+            <summary>Does this give me more Claude tokens?</summary>
+            <p>
+              Not literally. Claude's own context and usage stay Claude's. What you gain is capacity: work you delegate
+              through the NVIDIA tools, and any request that falls back to NVIDIA in Claude Code, is generated with
+              your NVIDIA key instead of your Claude plan.
+            </p>
+          </details>
+          <details class="faq">
+            <summary>Which clients can use it?</summary>
+            <p>
+              Any MCP client can use the tools — Claude Code (CLI) and Claude Desktop both work. Automatic failover is
+              Claude Code only, because it is the only client that lets you point <code>ANTHROPIC_BASE_URL</code> at a
+              local router.
+            </p>
+          </details>
+          <details class="faq">
+            <summary>Where is my NVIDIA key stored?</summary>
+            <p>
+              Locally: <code>~/.config/nvidia-claude-bridge/env</code> with mode 600, never inside a client config file.
+              As a connector: encrypted with AES-GCM, stored per user, decrypted only to serve that user's requests.
+              Revoke the key at <a href="https://build.nvidia.com" target="_blank" rel="noreferrer">build.nvidia.com</a>
+              whenever you want.
+            </p>
+          </details>
+          <details class="faq">
+            <summary>The connector asked for my key — is that expected?</summary>
+            <p>
+              Yes. A Claude connector is a remote server, so it cannot read a key off your laptop. The connect page asks
+              for it once, verifies it with a single tiny request, then keeps only an encrypted copy.
+            </p>
+          </details>
+          <details class="faq">
+            <summary>How do I remove the connection?</summary>
+            <p>
+              Claude Code: <code>claude mcp remove nvidia -s user</code>. Claude Desktop or claude.ai: remove the
+              connector in settings. Local commands:
+              <code>npm unlink -g nvidia-claude-bridge</code>.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section class="alt">
+        <div class="wrap">
+          <h2>Contact us</h2>
+          <p class="section-lede">
+            Tell me what broke, what you expected, and which client you are using. The button opens your mail app with
+            the message pre-filled; nothing is sent by this page itself.
+          </p>
+
+          <form class="contact" novalidate>
+            <div class="grid two">
+              <div class="field">
+                <label for="name">Your name</label>
+                <input id="name" name="name" type="text" autocomplete="name" placeholder="Ada Lovelace" />
+              </div>
+              <div class="field">
+                <label for="email">Your email</label>
+                <input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="topic">Topic</label>
+              <select id="topic" name="topic">
+                <option>Setup help</option>
+                <option>Connector / remote server</option>
+                <option>API key or billing</option>
+                <option>Bug report</option>
+                <option>Something else</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" required placeholder="What happened, and what did you expect?"></textarea>
+              <span class="hint">Include your OS, Node version, and the exact command if you can.</span>
+            </div>
+
+            <div class="form-foot">
+              <span class="form-status" role="status" aria-live="polite"></span>
+              <button class="btn btn-primary" type="submit">Contact us</button>
+            </div>
+          </form>
+
+          <div class="mail-card" style="margin-top: 18px">
+            <span>Prefer to write directly? <code>eng.moustafa.it@gmail.com</code></span>
+            <span class="cta-row">
+              <button class="btn btn-ghost" type="button" data-copy-target="support-email">Copy address</button>
+              <a class="btn btn-ghost" href="mailto:eng.moustafa.it@gmail.com?subject=nvidia-claude-bridge%20support">Email us</a>
+            </span>
+            <span id="support-email" hidden>eng.moustafa.it@gmail.com</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>nvidia-claude-bridge <span class="dot-sep">·</span> by MAK <span class="dot-sep">·</span> MIT</span>
+        <span>
+          <a href="index.html">Home</a>
+          <span class="dot-sep">·</span>
+          <a href="mailto:eng.moustafa.it@gmail.com">eng.moustafa.it@gmail.com</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>

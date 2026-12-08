@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>nvidia-claude-bridge — NVIDIA models for Claude</title>
+    <meta name="description" content="Put NVIDIA-hosted models behind Claude: MCP tools for on-demand delegation, and automatic failover for Claude Code when your plan hits its limit. by MAK." />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="index.html"><span class="brand-dot"></span>nvidia-claude-bridge</a>
+        <span class="badge">by MAK</span>
+        <nav class="nav" aria-label="Main">
+          <a class="opt" href="#how">How it works</a>
+          <a href="#install">Install</a>
+          <a href="support.html">Support</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap hero">
+        <h1>When Claude's quota runs out, <em>the work doesn't stop.</em></h1>
+        <p class="lede">
+          nvidia-claude-bridge puts NVIDIA-hosted models behind Claude — as MCP tools Claude can call, and as an
+          automatic failover for Claude Code. Generation happens on your own NVIDIA key, so it costs no Claude usage.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#install">Install in one command</a>
+          <a class="btn btn-ghost" href="support.html">Support</a>
+        </div>
+      </div>
+
+      <section id="how" class="alt">
+        <div class="wrap">
+          <h2>Two ways to get more out of Claude</h2>
+          <p class="section-lede">
+            One package, one key. Choose the mode that fits how you work — or use both.
+          </p>
+          <div class="grid two">
+            <article class="card">
+              <span class="tag">MCP tools</span>
+              <h3>Claude delegates a job</h3>
+              <p>
+                Three tools — <code>nvidia_ask</code>, <code>nvidia_chat</code>, <code>nvidia_models</code> — let Claude
+                send self-contained work to an NVIDIA model: summaries, drafts, bulk extraction, translation, a second
+                opinion. The answer comes back as text and costs nothing from your Claude plan.
+              </p>
+            </article>
+            <article class="card">
+              <span class="tag">Automatic failover</span>
+              <h3>Claude Code keeps going</h3>
+              <p>
+                Run <code>claude-nv</code> instead of <code>claude</code>. While your plan has quota it is a transparent
+                pass-through. The moment Anthropic answers with a usage or rate-limit error, the request is replayed on
+                NVIDIA and the session continues — tool calls included.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="install">
+        <div class="wrap">
+          <h2>Install</h2>
+          <p class="section-lede">Node 20 or newer. Your key stays on your machine (local mode) or is encrypted at rest (connector mode).</p>
+
+          <div class="step">
+            <div class="step-head"><span class="step-num">1</span><h3>Store your NVIDIA key</h3></div>
+            <p>Asks for the key, checks it against the live API, saves it with mode 600 and optionally registers the client.</p>
+            <pre class="code"><code id="cmd-install">npx nvidia-claude-bridge</code><button class="copy" data-copy="#cmd-install" aria-label="Copy command">Copy</button></pre>
+          </div>
+
+          <div class="step">
+            <div class="step-head"><span class="step-num">2</span><h3>Register the MCP server (Claude Code)</h3></div>
+            <p>The installer does this for you; the manual equivalent is:</p>
+            <pre class="code"><code id="cmd-mcp">claude mcp add nvidia -- npx -y -p nvidia-claude-bridge nvidia-mcp</code><button class="copy" data-copy="#cmd-mcp" aria-label="Copy command">Copy</button></pre>
+          </div>
+
+          <div class="step">
+            <div class="step-head"><span class="step-num">3</span><h3>Turn on failover</h3></div>
+            <p>Use this instead of <code>claude</code>; flags and authentication are unchanged.</p>
+            <pre class="code"><code id="cmd-nv">claude-nv -p "summarise this repository"</code><button class="copy" data-copy="#cmd-nv" aria-label="Copy command">Copy</button></pre>
+          </div>
+
+          <h2 style="margin-top: 46px">Add it as a Claude connector</h2>
+          <p class="section-lede">
+            The <code>worker/</code> directory in the repository is a remote MCP server with OAuth. Deploy it, then add its
+            <code>/mcp</code> URL in Claude — the connection opens a page that asks for the visitor's own NVIDIA key, so
+            every user brings their own quota.
+          </p>
+          <pre class="code"><code id="cmd-worker">cd worker &amp;&amp; npx wrangler deploy</code><button class="copy" data-copy="#cmd-worker" aria-label="Copy command">Copy</button></pre>
+
+          <div class="notice" style="margin-top: 18px">
+            <span class="icon" aria-hidden="true">◆</span>
+            <div>
+              <strong>Connectors need a public HTTPS endpoint.</strong> A local stdio server cannot be added in claude.ai;
+              the Worker is what makes that possible. Each user's key is encrypted with AES-GCM before it is stored, and
+              is only decrypted to serve that user's own requests.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="alt">
+        <div class="wrap">
+          <h2>What it won't do</h2>
+          <p class="section-lede">
+            Being useful beats being impressive, so: this does not change which model Claude uses for its own answers.
+            MCP is a tool protocol. Automatic switching exists only in Claude Code, the one Claude client that honours a
+            custom API base URL — the Desktop chat window and claude.ai choose their model server-side.
+          </p>
+          <div class="grid three">
+            <article class="card">
+              <h3>Your data path</h3>
+              <p>Prompts you delegate go to NVIDIA's API with your key. Nothing is sent anywhere else, and no conversation is stored by the bridge.</p>
+            </article>
+            <article class="card">
+              <h3>Your key</h3>
+              <p>Local mode keeps it in a 600-mode file. Connector mode encrypts it per user. Revoke it any time at build.nvidia.com.</p>
+            </article>
+            <article class="card">
+              <h3>Your fallback model</h3>
+              <p>Defaults to <code>nvidia/nemotron-3-ultra-550b-a55b</code>, with automatic fallback to Kimi and GLM if NVIDIA's router is busy.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>nvidia-claude-bridge <span class="dot-sep">·</span> by MAK <span class="dot-sep">·</span> MIT</span>
+        <span>
+          <a href="support.html">Support</a>
+          <span class="dot-sep">·</span>
+          <a href="mailto:eng.moustafa.it@gmail.com">eng.moustafa.it@gmail.com</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>

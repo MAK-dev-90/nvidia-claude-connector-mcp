@@ -1,0 +1,48 @@
+{
+  "name": "nvidia-claude-bridge",
+  "version": "0.1.0",
+  "description": "Use NVIDIA-hosted models from Claude: an MCP server for on-demand delegation, plus a local Anthropic-API router that fails over to NVIDIA when Claude Code hits its usage limit.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "nvidia-mcp": "bin/nvidia-mcp.mjs",
+    "nvidia-failover": "bin/nvidia-failover.mjs",
+    "claude-nv": "bin/claude-nv.mjs",
+    "nvidia-claude-bridge": "install.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "install.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/anthropic.test.mjs && node test/mailto.test.mjs && node test/mcp.test.mjs && node test/proxy.test.mjs && node worker/test/connector.test.mjs",
+    "test:mcp": "node test/mcp.test.mjs",
+    "test:proxy": "node test/proxy.test.mjs",
+    "start": "node bin/nvidia-mcp.mjs",
+    "router": "node bin/nvidia-failover.mjs",
+    "test:unit": "node test/anthropic.test.mjs",
+    "test:connector": "node worker/test/connector.test.mjs",
+    "site": "python3 -m http.server 8000 --directory docs",
+    "test:site": "node test/mailto.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "claude-code",
+    "nvidia",
+    "nvidia-nim",
+    "fallback",
+    "llm",
+    "anthropic"
+  ],
+  "dependencies": {
+    "nvidia-claude-bridge": "file:.scratch/sim/nvidia-claude-bridge-0.1.0.tgz"
+  }
+}

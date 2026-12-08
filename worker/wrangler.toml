@@ -1,0 +1,13 @@
+name = "nvidia-claude-bridge"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+# The connector keeps each user's encrypted NVIDIA key here.
+# Create it once with:  wrangler kv namespace create KEYS
+# then paste the id below.
+[[kv_namespaces]]
+binding = "KEYS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[observability]
+enabled = true

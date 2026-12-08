@@ -1,0 +1,278 @@
+# nvidia-claude-bridge
+
+Use models hosted by **NVIDIA** (Nemotron, Kimi, Mistral, GLM, Gemma…) from **Claude**, in two
+independent ways:
+
+| | What it gives you | Where it works |
+| --- | --- | --- |
+| **MCP server** | Claude can call `nvidia_ask` / `nvidia_chat` / `nvidia_models` to hand off work | Any MCP client (Claude Code, Claude Desktop, others) |
+| **Failover router** | Claude Code keeps running when your plan hits its limit | Claude Code only |
+
+Zero dependencies. Node 20+.
+
+![Landing page](assets/preview.png)
+
+Your key never leaves your machine except to NVIDIA — or, in connector mode, is stored encrypted on a
+server you deploy.
+
+---
+
+## Read this first: what is and isn't possible
+
+**An MCP server cannot change which model Claude uses.** MCP is a tool protocol; the model behind a
+chat is chosen by Anthropic. So the MCP server does not "switch Claude to NVIDIA" — it lets Claude
+*delegate* a task to NVIDIA and get text back, which spends no Claude usage.
+
+**Automatic switching is only possible in Claude Code**, because it's the only Claude surface that
+honours `ANTHROPIC_BASE_URL`. The router exploits exactly that: it sits between Claude Code and
+Anthropic, forwards normally while you have quota, and replays the request against NVIDIA when
+Anthropic refuses with a usage/rate/credit error.
+
+**The Claude Desktop app's chat window and claude.ai cannot be redirected.** No MCP server, proxy, or
+extension can do it — the model runs server-side. If your goal is "when my Claude plan runs out, the
+chat quietly keeps going", the achievable version is *Claude Code in a terminal*.
+
+**Quality caveat:** a fallback answer from an open model is not Opus. Expect it to be decent for
+reading, summarising, drafting, and simple edits; expect it to be weaker at long agentic chains.
+
+---
+
+## Install
+
+```sh
+npx nvidia-claude-bridge
+```
+
+It asks for your NVIDIA API key (get one free at <https://build.nvidia.com>), validates it against
+the live API, stores it at `~/.config/nvidia-claude-bridge/env` with mode `0600`, and optionally
+registers the MCP server with Claude Code and Claude Desktop. The key is never written into a client
+config file — clients launch the server, the server reads the key itself.
+
+Non-interactive:
+
+```sh
+npx nvidia-claude-bridge --key nvapi-... --yes
+npx nvidia-claude-bridge --check          # validate the stored key
+npx nvidia-claude-bridge --local          # register against this checkout, not npx
+```
+
+From a source checkout (before/without publishing):
+
+```sh
+git clone <this repo> && cd nvidia-claude-bridge
+npm link          # exposes nvidia-mcp, nvidia-failover, claude-nv, nvidia-claude-bridge on PATH
+nvidia-claude-bridge
+```
+
+---
+
+## Use it from Claude Code (MCP tools)
+
+```sh
+claude mcp add nvidia -- npx -y -p nvidia-claude-bridge nvidia-mcp
+```
+
+Then in a session, `/mcp` should list `nvidia` with three tools. Claude will reach for them when you
+say things like *"use nvidia to summarise this"* or *"ask another model to review this function"*.
+
+## Use it from Claude Desktop (MCP tools)
+
+Add to `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/`, Windows:
+`%APPDATA%\Claude\`, Linux: `~/.config/Claude/`), then restart the app:
+
+```json
+{
+  "mcpServers": {
+    "nvidia": {
+      "command": "npx",
+      "args": ["-y", "-p", "nvidia-claude-bridge", "nvidia-mcp"]
+    }
+  }
+}
+```
+
+No key needed in this file: the server reads `~/.config/nvidia-claude-bridge/env`.
+
+## Use it as a Claude connector (remote, per-user keys)
+
+claude.ai **Connectors** only accept a remote HTTPS MCP endpoint guarded by OAuth — a local stdio
+server cannot be added there. `worker/` is exactly that endpoint: a Cloudflare Worker that walks each
+visitor through OAuth, shows them a page asking for **their own** NVIDIA API key, verifies it with a
+single tiny request, then keeps an encrypted copy (AES-GCM, key derived from a secret you control) and
+uses it only for that user's requests.
+
+Deploy it (free tier is enough):
+
+```sh
+cd worker
+npx wrangler login
+npx wrangler kv namespace create KEYS      # paste the id into wrangler.toml
+npx wrangler secret put SECRET             # any long random string
+npx wrangler deploy                        # prints https://<name>.<subdomain>.workers.dev
+```
+
+Then in Claude: **Settings → Connectors → Add custom connector**, and give it
+
+```
+https://<name>.<subdomain>.workers.dev/mcp
+```
+
+Claude registers itself, opens the "Connect your NVIDIA account" page, and the user pastes their
+key there. No key ever reaches your inbox, your logs, or your KV in plaintext.
+
+What the connector gets you: the same three tools as the local MCP server, but hosted — usable from
+claude.ai and Claude Desktop on any machine. What it does **not** do: change which model Claude uses.
+Automatic failover is still a Claude Code feature (see below), because it needs `ANTHROPIC_BASE_URL`.
+
+Endpoints, for the curious: `/.well-known/oauth-protected-resource`,
+`/.well-known/oauth-authorization-server`, `POST /register` (DCR), `GET|POST /authorize`,
+`POST /token` (authorization_code with PKCE S256, and refresh_token), `POST /mcp`.
+
+### Test the connector locally
+
+```sh
+npm run test:connector        # full OAuth handshake against an in-memory KV, no Cloudflare needed
+SECRET=dev npx wrangler dev   # or exercise it by hand on http://localhost:8787
+```
+
+## Use automatic failover (Claude Code)
+
+```sh
+npx -y -p nvidia-claude-bridge claude-nv
+```
+
+`claude-nv` starts the router on `127.0.0.1:8790` if it isn't already running, sets
+`ANTHROPIC_BASE_URL`, and execs `claude` with whatever arguments you passed — same flags, same
+authentication, same sessions.
+
+```
+        ┌──────────────┐   200 OK, streamed verbatim    ┌───────────────┐
+claude ─▶│   router     │───────────────────────────────▶│  Anthropic    │
+        │  :8790       │                                └───────────────┘
+        │              │   429 / usage limit / 529 / 5xx
+        │              │──────────────┐
+        └──────────────┘              ▼
+                              translate to OpenAI ➜ NVIDIA ➜ translate
+                              back to Anthropic SSE ➜ claude keeps going
+```
+
+What survives translation: multi-turn history, system prompts, images, `tools`, `tool_choice`,
+`tool_use` → `tool_calls`, `tool_result` → `role:"tool"`, streaming text deltas, streamed tool-argument
+JSON (`input_json_delta`), `stop_reason`, usage numbers.
+
+What does not: Anthropic's extended-thinking blocks (reasoning is disabled on the NVIDIA side),
+prompt-cache accounting, and model-identity details. Errors that are *not* quota-related (401, 400,
+bad model) are passed through untouched so you see the real problem instead of a confusing fallback.
+
+Check state any time:
+
+```sh
+curl -s localhost:8790/health | jq
+```
+
+---
+
+## Configuration
+
+All optional; environment wins over the config file.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `NVIDIA_API_KEY` | — | Overrides the stored key. |
+| `NVIDIA_MODEL` | `nvidia/nemotron-3-ultra-550b-a55b` | Primary model for both modes. |
+| `NVIDIA_FALLBACK_MODELS` | `moonshotai/kimi-k3.1-pro,z-ai/glm-5.3-flash` | Tried in order when the primary is overloaded or unavailable. |
+| `NVIDIA_BASE_URL` | `https://integrate.api.nvidia.com/v1` | Any NIM-compatible endpoint. |
+| `NVIDIA_TIMEOUT_MS` | `300000` | Per-request ceiling. |
+| `NVIDIA_FAILOVER_PORT` | `8790` | Router port used by `claude-nv`. |
+| `ANTHROPIC_UPSTREAM` | `https://api.anthropic.com` | Where the router forwards when quota exists. |
+| `FORCE_NVIDIA=1` | unset | Skip Anthropic entirely — how the fallback path is tested. |
+| `NVIDIA_DISABLE_TOOLS=1` | unset | Never send tool definitions (for models without function calling). |
+
+Reasoning is off by default (`chat_template_kwargs.enable_thinking: false`): it is much faster, and
+reasoning models on a small budget spend everything thinking and return an empty answer. Tools
+`nvidia_ask` / `nvidia_chat` accept `thinking: true` when a task needs it.
+
+---
+
+## Choosing a model
+
+```
+nvidia_models                      # in a Claude session, or:
+npx -y -p nvidia-claude-bridge nvidia-mcp   # then call tools/list + nvidia_models
+```
+
+Observed on a free key at the time of writing — latency varies, and NVIDIA's router queues under load:
+
+| Model | Notes |
+| --- | --- |
+| `nvidia/nemotron-3-ultra-550b-a55b` | Default. Strong general model, ~1 s replies, native tool calls. |
+| `moonshotai/kimi-k3.1-pro` | Long context, tool calls; slow to first token (~20 s). |
+| `z-ai/glm-5.3-flash` | Fast/cheap option. |
+| `mistralai/mistral-large-4-1t-a52b`, `stepfun-ai/step-5-preview`, `google/gemma-3-*` | Also exposed on free keys; tool support varies. |
+
+---
+
+## Development
+
+```sh
+npm test              # everything; live NVIDIA steps run only when a key is present
+npm run test:unit     # translation layer, offline
+npm run test:site     # Contact Us mailto builder, offline
+npm run test:mcp      # real stdio handshake against the MCP server
+npm run test:proxy    # fake Anthropic origins reproduce 200 / 429 / 400 branches
+npm run test:connector# full OAuth handshake for the remote connector
+```
+
+90 checks in total: 27 translation, 10 contact-form, 14 MCP protocol, 12 routing, 27 connector.
+
+The router tests never need a real usage limit: a fake Anthropic origin returns a genuine
+`rate_limit_error` payload and the fallback path is exercised end to end.
+
+To test failover against the real Claude Code binary without burning quota:
+
+```sh
+FORCE_NVIDIA=1 claude-nv -p "list the files here"
+```
+
+### Layout
+
+```
+bin/nvidia-mcp.mjs        MCP stdio server (JSON-RPC, three tools)
+bin/nvidia-failover.mjs   Anthropic-compatible router with NVIDIA fallback
+bin/claude-nv.mjs         launcher: starts the router, sets ANTHROPIC_BASE_URL
+install.mjs               key prompt + validation + client registration
+lib/anthropic.mjs         Anthropic ⇄ OpenAI translation (pure functions)
+lib/nvidia.mjs            NIM client: model chain, retries, answer extraction
+lib/config.mjs            key + config resolution
+worker/src/index.js       remote MCP connector: OAuth + per-user key + tools
+worker/test/              connector test (full handshake, no Cloudflare account)
+docs/                     landing + support site (GitHub Pages), mailto.js is the contact logic
+```
+
+---
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| `No NVIDIA API key found` | `npx nvidia-claude-bridge`, or export `NVIDIA_API_KEY`. |
+| MCP tool missing in Claude | Registration failed or the session wasn't restarted: `claude mcp list`. |
+| Fallback answers are empty | `max_tokens` too small for a reasoning model; raise it or keep `thinking` off. |
+| `HTTP 503` from NVIDIA | Their router is queueing; the client retries once and then moves to the next model. |
+| Router says `key=MISSING` | It runs as a background process — start it with the key in the environment, or store the key first. |
+| Everything goes to NVIDIA when it shouldn't | `FORCE_NVIDIA=1` is still set. |
+
+## Website
+
+`docs/` is a dependency-free landing + support site (light theme, MAK branding) with a Contact Us form
+that composes a mail to **eng.moustafa.it@gmail.com**. Serve it locally with any static server:
+
+```sh
+python3 -m http.server 8000 --directory docs
+```
+
+To publish it, enable **Settings → Pages → Deploy from a branch → `main` / `docs`**.
+
+## License
+
+MIT
