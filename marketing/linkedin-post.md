@@ -20,6 +20,8 @@ included, not just chat.
 
 No Docker. No LiteLLM. Zero dependencies.
 
+Unofficial side project — not affiliated with Anthropic or NVIDIA.
+
 What I won't pretend: no MCP server can change which model Claude itself uses. MCP is a tool protocol.
 It can give Claude a way to delegate, and give Claude Code a fallback — that is all it does. Most tools
 in this space quietly imply otherwise; the README says it plainly, in the first section.
