@@ -10,6 +10,11 @@ independent ways:
 
 Zero dependencies. Node 20+.
 
+> **Unofficial and independent.** This is a private, open-source project — not an official Anthropic or
+> NVIDIA product. It is not affiliated with, endorsed by, sponsored by, or supported by Anthropic PBC or
+> NVIDIA Corporation. "Claude" and "NVIDIA" are their trademarks, used only to describe what this software
+> connects to. Neither company provides support for it, and no warranty of any kind is offered.
+
 ![Landing page](assets/preview.png)
 
 Your key never leaves your machine except to NVIDIA — or, in connector mode, is stored encrypted on a
@@ -339,10 +344,12 @@ To publish it, enable **Settings → Pages → Deploy from a branch → `main` /
 
 ## Legal and privacy
 
-**Not affiliated.** This project is unofficial. It is not affiliated with, endorsed by, or sponsored by
-Anthropic or NVIDIA. "Claude" is a trademark of Anthropic, PBC; "NVIDIA" and product names are trademarks
-of NVIDIA Corporation. Names are used descriptively, only to state what the software interoperates with.
-No logos are used.
+**Not affiliated.** This is an independent, private open-source project. It is not affiliated with,
+endorsed by, sponsored by, or supported by Anthropic PBC or NVIDIA Corporation, and it is not an official
+Anthropic or NVIDIA product. "Claude" is a trademark of Anthropic PBC; "NVIDIA" and its product names are
+trademarks of NVIDIA Corporation. The names are used descriptively, only to state what the software
+interoperates with — no logos are used, no endorsement is implied, and neither company provides support
+for this project.
 
 **What the failover router does — and doesn't.** It never bypasses authentication, a paywall, or a
 technical restriction. It forwards requests to Anthropic exactly as Claude Code would, and only when
