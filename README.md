@@ -101,13 +101,21 @@ visitor through OAuth, shows them a page asking for **their own** NVIDIA API key
 single tiny request, then keeps an encrypted copy (AES-GCM, key derived from a secret you control) and
 uses it only for that user's requests.
 
-Deploy it (free tier is enough):
+Deploy it — either route works, and the free tier is enough.
+
+**A. One click** (after this repository is public):
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Moustafa2719/nvidia-claude-bridge/tree/main/worker)
+
+Cloudflare clones the repo, provisions the KV namespace, asks you for the `SECRET` value, and deploys.
+
+**B. From a terminal:**
 
 ```sh
 cd worker
 npx wrangler login
-npx wrangler kv namespace create KEYS      # paste the id into wrangler.toml
-npx wrangler secret put SECRET             # any long random string
+npx wrangler kv namespace create KEYS      # put the printed id in wrangler.toml
+npx wrangler secret put SECRET             # any long random string: openssl rand -hex 32
 npx wrangler deploy                        # prints https://<name>.<subdomain>.workers.dev
 ```
 

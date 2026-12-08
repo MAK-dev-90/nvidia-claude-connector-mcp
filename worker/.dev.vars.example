@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `wrangler dev`, and set the same value as a Worker secret
+# with `wrangler secret put SECRET` (or via the Deploy to Cloudflare setup page).
+# Any long random string works:  openssl rand -hex 32
+SECRET=replace-with-a-long-random-string
