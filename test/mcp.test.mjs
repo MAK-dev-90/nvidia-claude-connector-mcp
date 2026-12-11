@@ -116,6 +116,7 @@ try {
     });
     check('nvidia_ask live call', !ask?.isError && /PONG/i.test(ask?.content?.[0]?.text ?? ''), JSON.stringify((ask?.content?.[0]?.text ?? '').trim().slice(0, 50)));
     check('nvidia_ask returns usage metadata', typeof ask?.structuredContent?.usage?.total_tokens === 'number');
+    check('nvidia_ask puts the answer text in structuredContent', typeof ask?.structuredContent?.text === 'string' && ask.structuredContent.text.length > 0);
 
     const chat = await send('tools/call', {
       name: 'nvidia_chat',

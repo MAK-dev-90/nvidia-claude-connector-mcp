@@ -259,7 +259,7 @@ async function handleRequest(message) {
       const name = params?.name;
       try {
         const { text, meta } = await callTool(name, params?.arguments ?? {});
-        respond(id, { content: [{ type: 'text', text }], structuredContent: meta, isError: false });
+        respond(id, { content: [{ type: 'text', text }], structuredContent: { text, ...meta }, isError: false });
       } catch (error) {
         const text = error instanceof NvidiaError ? error.message : `Unexpected failure: ${error?.message ?? error}`;
         log(`tool ${name} failed: ${text.split('\n')[0]}`);

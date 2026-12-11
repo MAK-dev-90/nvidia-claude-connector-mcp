@@ -586,7 +586,7 @@ async function handleMcp(request, env, origin) {
     case 'tools/call': {
       try {
         const { text, meta } = await callTool(session.nvidiaKey, params?.name, params?.arguments ?? {});
-        return reply({ content: [{ type: 'text', text }], structuredContent: meta, isError: false });
+        return reply({ content: [{ type: 'text', text }], structuredContent: { text, ...meta }, isError: false });
       } catch (error) {
         return reply({ content: [{ type: 'text', text: String(error?.message ?? error) }], isError: true });
       }
